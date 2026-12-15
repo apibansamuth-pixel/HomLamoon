@@ -440,6 +440,16 @@ function catIllustration(kind){
  const scene=kind==='shop'?'<g><path d="M15 58h110v58H15Z" fill="#fff3df" stroke="#82431f" stroke-width="4"/><path d="M8 58l12-34h100l12 34Z" fill="#ef9235" stroke="#82431f" stroke-width="4"/><path d="M35 24v34m35-34v34m35-34v34" stroke="#fff5df" stroke-width="15"/><path d="M49 116V78h35v38" fill="#8c4b28" stroke="#82431f" stroke-width="4"/><path d="M25 76h16m58 0h16" stroke="#7ca64a" stroke-width="5" stroke-linecap="round"/></g>':kind==='duo'?'<g transform="translate(0 3)">'+cat(false)+'<g transform="translate(72 12) scale(.78)">'+cat(true)+'</g><path d="M49 88q18 20 39 0" fill="#fff" stroke="#a9572b" stroke-width="3"/><path d="M55 91l8 5 8-5" fill="none" stroke="#c74434" stroke-width="3"/></g>':kind==='helper'?'<g transform="translate(8 4)">'+cat(true)+'</g><path d="M24 96h80l-8 24H34Z" fill="#9b572e" stroke="#6c351e" stroke-width="3"/>':kind==='chef'?'<g>'+cat(false)+'<path d="M34 28q-4-23 15-18 18-22 35 0 20-7 17 18" fill="#fffaf0" stroke="#75401f" stroke-width="4"/><path d="M50 100h42l10 22H40Z" fill="#fff" stroke="#75401f" stroke-width="3"/><path d="M59 105l8 5 8-5" fill="none" stroke="#d84a38" stroke-width="4"/></g>': '<g>'+cat(kind==='brown')+'</g>';
  return '<svg class="art" viewBox="0 0 140 130" role="img" aria-label="ภาพประกอบแมวหอมละมุน">'+common+scene+'</svg>';
 }
+function statIllustration(kind){
+ const catHead=(color='#f3a12e')=>'<path d="M15 43 18 12l17 15q18-9 35 0l17-15 4 31q3 34-38 39Q12 78 15 43Z" fill="'+color+'" stroke="#75401f" stroke-width="4"/><path d="M29 47q7-9 14 0m16 0q7-9 14 0m-25 12q8 7 16 0" fill="none" stroke="#63351e" stroke-width="3.5" stroke-linecap="round"/>';
+ const board='<path d="M66 30h57v65H66Z" rx="5" fill="#fff5df" stroke="#8d4c25" stroke-width="4"/><path d="M76 80V65h10v15m8 0V52h10v28m8 0V42h8v38" fill="#82a94b" stroke="#58833b" stroke-width="2"/>';
+ const basket='<path d="M58 55h72l-8 39H67Z" fill="#c38a4d" stroke="#75401f" stroke-width="4"/><path d="M69 55q3-38 26-23 21-17 28 23" fill="#83a94d" stroke="#75401f" stroke-width="4"/><circle cx="83" cy="50" r="8" fill="#ed9d25"/><circle cx="108" cy="43" r="8" fill="#e65f35"/>';
+ const plate='<ellipse cx="98" cy="86" rx="38" ry="12" fill="#fff" stroke="#75401f" stroke-width="4"/><path d="M66 82q10-27 29-17 17-17 35 6" fill="none" stroke="#78a94b" stroke-width="8" stroke-linecap="round"/><circle cx="91" cy="74" r="7" fill="#e99a28"/><circle cx="111" cy="72" r="7" fill="#e45b36"/>';
+ const book='<path d="M67 35q27-9 48 4v55q-23-12-48-3Z" fill="#a65c2c" stroke="#75401f" stroke-width="4"/><path d="M76 50h28m-28 12h28m-28 12h20" stroke="#ffe6b3" stroke-width="4" stroke-linecap="round"/>';
+ let obj=kind==='chart'?board:kind==='basket'?basket:kind==='plate'?plate:book;
+ let head=catHead(kind==='basket'||kind==='book'?'#c49369':'#f3a12e');
+ return '<svg class="cat-art" viewBox="0 0 140 110" aria-hidden="true">'+head+obj+'</svg>';
+}
 function pageIntro(title,desc,kind='helper'){return '<section class="welcome-duo page-intro"><div class="welcome-copy"><div class="mascot-kicker">HOM LAMOON · ORANGE CAT KITCHEN</div><h2>'+title+'</h2><p>'+desc+'</p></div>'+catIllustration(kind)+'</section>'}
 function home(a){
  const t=totals(today());
@@ -451,10 +461,10 @@ function home(a){
  </section>
  <section class="profit-banner"><div><div class="label">กำไรจากการขายวันนี้ <small>(ประมาณการต้นทุนสูตร)</small></div><div class="profit">${money(t.profit)}</div></div>${catIllustration('shop')}</section>
  <div class="cat-stats">
- ${tile('income',catIllustration('chef'),'รายรับวันนี้',money(t.income),'รายรับจากยอดขาย')}
- ${tile('buy',catIllustration('helper'),'ซื้อวัตถุดิบวันนี้',money(t.purchase),'บันทึกการซื้อ')}
- ${tile('plates',catIllustration('chef'),'ขายได้วันนี้',t.plates+' จาน','จำนวนจานที่ขาย')}
- ${tile('expense',catIllustration('helper'),'รายจ่ายอื่น',money(t.other),'ค่าใช้จ่ายของร้าน')}
+ ${tile('income',statIllustration('chart'),'รายรับวันนี้',money(t.income),'รายรับจากยอดขาย')}
+ ${tile('buy',statIllustration('basket'),'ซื้อวัตถุดิบวันนี้',money(t.purchase),'บันทึกการซื้อ')}
+ ${tile('plates',statIllustration('plate'),'ขายได้วันนี้',t.plates+' จาน','จำนวนจานที่ขาย')}
+ ${tile('expense',statIllustration('book'),'รายจ่ายอื่น',money(t.other),'ค่าใช้จ่ายของร้าน')}
  </div>
  <div class="cat-section"><h2>บันทึกรายการ</h2><span class="muted">ทำรายการได้ทันที</span></div>
  <div class="cat-actions">
