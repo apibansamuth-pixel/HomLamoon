@@ -1,0 +1,384 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4a261"><title>Hom Lamoon · ระบบบัญชีร้านอาหาร</title>
+<style>
+:root{--green:#1f6b50;--green2:#e8f3ed;--cream:#fbf8f1;--ink:#24352d;--muted:#78867e;--red:#c95b54;--line:#e7e9e4;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:var(--cream);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#1f6b50,#2f8766);color:white;padding:22px 18px 26px;border-radius:0 0 25px 25px}
+.top{display:flex;justify-content:space-between;align-items:center}.brand{font-size:12px;letter-spacing:1.8px;opacity:.8}.title{font-size:23px;font-weight:800;margin-top:4px}.date{font-size:12px;opacity:.85}
+main{padding:16px 15px 95px;max-width:760px;margin:auto}.hero{background:white;border-radius:20px;padding:17px;margin-top:-10px;box-shadow:0 8px 25px #163e2810}
+.label{font-size:12px;color:var(--muted)}.profit{font-size:32px;font-weight:850;color:var(--green);margin:3px 0 12px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.stat{background:#f6f8f4;padding:13px;border-radius:15px}.stat b{font-size:19px;display:block;margin-top:3px}.stat .ico{font-size:19px}
+.section{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 10px}.section h2{font-size:17px;margin:0}.muted{color:var(--muted);font-size:12px}
+.actions{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.action{background:white;border:1px solid var(--line);border-radius:16px;padding:15px;text-align:left;color:var(--ink);font-weight:700;font-size:14px}.action span{font-size:23px;display:block;margin-bottom:5px}
+.panel{background:white;border:1px solid var(--line);border-radius:17px;padding:14px;margin-bottom:10px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.itemname{font-weight:700}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+button,.btn{border:0;border-radius:12px;background:var(--green);color:white;padding:11px 14px;font-weight:700;font-size:14px;cursor:pointer}.secondary{background:var(--green2);color:var(--green)}.danger{background:#fff0ee;color:var(--red)}.small{padding:7px 10px;font-size:12px}.order-btn{min-width:34px;padding:7px 9px;font-size:16px;line-height:1}.order-btn:disabled{opacity:.3;cursor:not-allowed}
+nav{position:fixed;bottom:0;left:0;right:0;background:#ffffffed;backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom));z-index:4}
+nav button{background:transparent;color:#7a877f;padding:6px 2px;font-size:10px;border-radius:10px}nav button.active{background:var(--green2);color:var(--green)}nav .ni{font-size:19px;display:block}
+input,select{width:100%;border:1px solid #dfe5df;border-radius:11px;padding:12px;font:inherit;background:#fff;color:var(--ink);margin:5px 0 12px}
+label{font-size:12px;color:var(--muted);font-weight:650}.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.full{grid-column:1/-1}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.toolbar button{flex:1}
+.pill{background:var(--green2);color:var(--green);padding:5px 9px;border-radius:99px;font-size:11px;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:12px}td,th{padding:10px 5px;border-bottom:1px solid var(--line);text-align:left}th{color:var(--muted);font-weight:600}
+.calendar{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day{background:white;border:1px solid var(--line);border-radius:10px;min-height:58px;padding:6px 2px;text-align:center;font-size:12px}.day.sel{border:2px solid var(--green);background:var(--green2)}.day small{display:block;color:var(--green);font-size:9px;margin-top:4px}
+.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.hidden{display:none!important}
+@media(min-width:600px){main{padding-left:22px;padding-right:22px}.actions{grid-template-columns:repeat(4,1fr)}}
+
+/* HOM LAMOON UI REFRESH v2.2 — presentation only; app logic and Firebase sync unchanged */
+:root{--green:#176b50;--green2:#e6f3ec;--cream:#f7f8f4;--ink:#1d3028;--muted:#718078;--red:#c34f4b;--line:#e5ebe6;--white:#fff;--gold:#e7b65b;--shadow:0 8px 26px rgba(28,66,48,.07)}
+html{background:var(--cream);scroll-behavior:smooth}body{background:linear-gradient(180deg,#edf5ef 0,#f8f8f4 230px);color:var(--ink);font-family:system-ui,-apple-system,"Noto Sans Thai",sans-serif;font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+header{position:relative;background:linear-gradient(125deg,#124d3b 0%,#187454 58%,#39936e 100%);padding:22px 18px 30px;border-radius:0 0 28px 28px;box-shadow:0 12px 28px rgba(18,77,59,.17);overflow:hidden}
+header:after{content:"";position:absolute;width:190px;height:190px;border:1px solid #ffffff20;border-radius:50%;right:-65px;top:-88px;box-shadow:0 0 0 22px #ffffff09,0 0 0 48px #ffffff07;pointer-events:none}
+.top{position:relative;z-index:1}.brand{font-size:10px;letter-spacing:2.1px;font-weight:800;opacity:.78}.title{font-size:25px;font-weight:850;letter-spacing:-.4px;margin-top:5px}.date{font-size:12px;margin-top:4px;color:#e0f0e7}
+main{max-width:780px;padding:17px 15px 112px}.hero,.panel{background:#fff;border:1px solid rgba(220,230,222,.9);border-radius:21px;box-shadow:var(--shadow)}.hero{padding:19px;margin-top:-11px}.label{font-size:12px;color:var(--muted);font-weight:600}.profit{font-size:34px;line-height:1.2;font-weight:900;letter-spacing:-1px;color:var(--green);margin:5px 0 16px}.stats{gap:9px}.stat{background:linear-gradient(145deg,#f5f8f4,#eef5ef);border:1px solid #edf1ec;border-radius:16px;padding:13px}.stat b{font-size:18px;font-weight:850;color:#243b30}.stat .ico{font-size:18px}
+.section{margin:24px 2px 11px}.section h2{font-size:17px;font-weight:850;letter-spacing:-.2px}.muted,.sub{color:var(--muted)}.sub{font-size:11px;line-height:1.55}.actions{gap:10px}.action{min-height:96px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:0 4px 14px rgba(30,70,48,.035);font-size:13px;transition:transform .15s,box-shadow .15s}.action:active{transform:scale(.98)}.action span{width:38px;height:38px;display:grid;place-items:center;background:#edf6ef;border-radius:13px;margin-bottom:9px;font-size:21px}
+.panel{padding:15px;margin-bottom:12px}.itemname{font-weight:800;font-size:14px}.row{gap:12px}.pill{padding:6px 11px;font-size:11px;white-space:nowrap}.divider{height:1px;background:var(--line);margin:14px 0}
+button,.btn{border-radius:13px;min-height:40px;background:linear-gradient(135deg,#176b50,#21815e);box-shadow:0 3px 9px rgba(23,107,80,.12);font-weight:750;transition:filter .15s,transform .15s}button:active,.btn:active{transform:scale(.98);filter:brightness(.96)}button.secondary,.secondary{background:#e8f3ec;color:#176b50;box-shadow:none;border:1px solid #dcebe1}button.danger,.danger{background:#fff0ee;color:#b94b45;box-shadow:none;border:1px solid #f7dfdc}.small{min-height:32px;padding:7px 10px}.order-btn{min-width:34px}
+input,select,textarea{width:100%;border:1px solid #dce5dd;border-radius:13px;padding:12px 13px;font:inherit;background:#fff;color:var(--ink);margin:6px 0 13px;outline:none;transition:border-color .15s,box-shadow .15s}input:focus,select:focus,textarea:focus{border-color:#60a884;box-shadow:0 0 0 3px rgba(49,139,95,.12)}label{display:block;font-size:12px;color:#65766c;font-weight:750;margin-top:4px}.formgrid{gap:9px}.toolbar{gap:8px}.toolbar button{min-width:0}
+nav{background:rgba(255,255,255,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid #e5ebe6;box-shadow:0 -8px 24px rgba(29,65,44,.06);padding:8px 5px calc(8px + env(safe-area-inset-bottom));gap:3px}nav button{min-height:54px;color:#829087;font-size:10px;font-weight:700;box-shadow:none;padding:6px 2px}nav button.active{background:#e7f3eb;color:#176b50}nav .ni{font-size:20px;margin-bottom:2px}
+table{font-size:12px;border-collapse:separate;border-spacing:0;overflow:hidden;border-radius:12px}th{background:#f3f7f3;color:#627369;font-weight:800;white-space:nowrap}td,th{padding:11px 8px;border-bottom:1px solid #edf1ed}tr:last-child td{border-bottom:0} .calendar{gap:6px}.day{border:1px solid #e5ebe5;border-radius:12px;background:#fff;min-height:62px;padding:7px 2px}.day.sel{border:2px solid var(--green);background:#eaf5ee}.day small{font-weight:750}
+.empty{background:#f7f9f6;border:1px dashed #dce6dd;border-radius:15px;margin:8px 0;padding:28px 16px;color:#87938b}
+#app> .section:first-child{margin-top:4px}
+@media(min-width:600px){main{padding:20px 22px 112px}.actions{grid-template-columns:repeat(4,1fr)}header{padding-left:max(22px,calc((100% - 736px)/2));padding-right:max(22px,calc((100% - 736px)/2))}}
+@media(max-width:380px){.title{font-size:22px}.hero{padding:15px}.stat{padding:10px}.stat b{font-size:16px}.action{padding:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+
+/* HomLamoon orange-cat theme refresh */
+:root{--green:#e8873d;--green2:#fff0df;--cream:#fff9f1;--ink:#49372b;--muted:#907c6e;--red:#cf6257;--line:#f1dfcf;--white:#fff;--gold:#f4bd62;--shadow:0 8px 26px rgba(151,91,42,.09)}
+html{background:var(--cream)}
+body{background:radial-gradient(circle at 8% 18%,rgba(244,162,97,.10) 0 2px,transparent 3px),radial-gradient(circle at 92% 28%,rgba(244,162,97,.09) 0 2px,transparent 3px),linear-gradient(180deg,#fff0df 0,#fff9f1 250px);background-size:32px 32px,42px 42px,auto;color:var(--ink)}
+header{background:linear-gradient(125deg,#e8873d 0%,#f4a261 58%,#f7bd78 100%);box-shadow:0 12px 28px rgba(194,112,47,.17)}
+header:after{border-color:#ffffff35;box-shadow:0 0 0 22px #ffffff12,0 0 0 48px #ffffff09}
+.profit{color:#d8752e}
+.stat{background:linear-gradient(145deg,#fff8ef,#fff0df);border-color:#f7e7d5}
+.action span{background:#fff0df}
+button,.btn{background:linear-gradient(135deg,#e8873d,#f2a45e);box-shadow:0 3px 9px rgba(232,135,61,.16)}
+button.secondary,.secondary{background:#fff0df;color:#b9682d;border-color:#f5dfc8}
+nav button.active{background:#fff0df;color:#b9682d}
+input:focus,select:focus,textarea:focus{border-color:#e9a064;box-shadow:0 0 0 3px rgba(233,160,100,.15)}
+th{background:#fff5e9;color:#82634d}
+.day.sel{border-color:#e8873d;background:#fff0df}
+.day small{color:#bd713b}
+.empty{background:#fffaf4;border-color:#f0dfce;color:#9a8575}
+
+</style></head>
+<body>
+<header><div class="top"><div><div class="brand">HOM LAMOON · RESTAURANT MANAGEMENT</div><div class="title">บัญชีร้านหอมละมุน</div><div class="date" id="today"></div></div><div style="font-size:35px" aria-label="แมวส้ม">🐈</div></div></header>
+<main id="app"></main>
+<nav id="nav">
+<button data-tab="home" class="active"><span class="ni">🐈</span>หน้าหลัก</button>
+<button data-tab="ingredients"><span class="ni">🐾</span>วัตถุดิบ</button>
+<button data-tab="menus"><span class="ni">🍊</span>เมนู</button>
+<button data-tab="calendar"><span class="ni">🐾</span>ปฏิทิน</button>
+<button data-tab="reports"><span class="ni">🐈</span>สรุป</button>
+</nav>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+const KEY='myrestaurant_v1';
+const DEVICE_KEY='myrestaurant_device_v1';
+const deviceId=localStorage.getItem(DEVICE_KEY)||(()=>{const id='device-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);localStorage.setItem(DEVICE_KEY,id);return id})();
+let db=JSON.parse(localStorage.getItem(KEY)||'null')||{ingredients:[],menus:[],purchases:[],sales:[],expenses:[]};
+['ingredients','menus','purchases','sales','expenses'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+let cloudApp=null, cloudAuth=null, cloudStore=null, cloudUnsubscribe=null;
+let cloudUser=null, cloudApplying=false, cloudWriteTimer=null, cloudConnected=false;
+let cloudConfig=JSON.parse(localStorage.getItem('myrestaurant_cloud_config')||'null')||{
+ apiKey:"AIzaSyDMIcL8zh3-7BEGuHFO08sylL71HKCDHJQ",
+ authDomain:"myrestaurant-6dc31.firebaseapp.com",
+ projectId:"myrestaurant-6dc31",
+ appId:"1:904216767313:web:baaf838f8bc9126bc60170",
+ shopId:"my-restaurant-main"
+};
+let cloudMessage='ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง';
+function cloudLabel(){return cloudConnected?'เชื่อมต่อฐานข้อมูลกลางแล้ว':'ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง'}
+function cloudPanel(){return `<div class="panel"><div class="row"><div><div class="itemname">☁️ ฐานข้อมูลกลางออนไลน์</div><div class="sub">${esc(cloudLabel())} · ${esc(cloudMessage)}</div></div><span class="pill" style="${cloudConnected?'':'background:#fff0ee;color:#b94b45'}">${cloudConnected?'ออนไลน์':'ตั้งค่า'}</span></div><button style="width:100%;margin-top:12px" onclick="cloudSetup()">ตั้งค่า / เชื่อมต่อ Firebase</button><div class="sub" style="margin-top:8px">เมื่อเชื่อมต่อแล้ว ทุกเครื่องที่ลงชื่อเข้าใช้บัญชีร้านเดียวกันจะใช้ข้อมูลชุดเดียวกัน</div></div>`}
+function cloudSetup(){
+ const c=cloudConfig||{};
+ $('#app').innerHTML=`<div class="section"><h2>ตั้งค่าฐานข้อมูลกลาง</h2><button class="secondary" onclick="go('reports')">กลับ</button></div>
+ <div class="panel">
+ <div class="itemname">1. ข้อมูล Firebase Web App</div><div class="sub">คัดลอกค่าจาก Firebase Console → Project settings → Your apps → SDK setup and configuration</div>
+ <label>API Key</label><input id="fbApiKey" autocomplete="off" value="${esc(c.apiKey||'')}" placeholder="AIza...">
+ <label>Auth Domain</label><input id="fbAuthDomain" autocomplete="off" value="${esc(c.authDomain||'')}" placeholder="your-project.firebaseapp.com">
+ <label>Project ID</label><input id="fbProjectId" autocomplete="off" value="${esc(c.projectId||'')}" placeholder="your-project-id">
+ <label>App ID</label><input id="fbAppId" autocomplete="off" value="${esc(c.appId||'')}" placeholder="1:...:web:...">
+ <label>รหัสร้าน (ทุกเครื่องต้องใช้ค่าเดียวกัน)</label><input id="fbShopId" value="${esc(c.shopId||'my-restaurant-main')}" placeholder="my-restaurant-main">
+ <div class="divider"></div>
+ <div class="itemname">2. บัญชีเข้าใช้งานร้าน</div><div class="sub">สร้างบัญชีครั้งแรก 1 ครั้ง แล้วใช้บัญชีเดียวกันลงชื่อเข้าใช้ในมือถือทุกเครื่อง</div>
+ <label>อีเมล</label><input id="fbEmail" type="email" autocomplete="username" value="${esc(c.email||'')}" placeholder="you@example.com">
+ <label>รหัสผ่าน</label><input id="fbPassword" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน Firebase Authentication">
+ <div class="toolbar"><button style="flex:1" onclick="cloudCreateAccount()">สร้างบัญชีร้าน</button><button class="secondary" style="flex:1" onclick="cloudConnect()">เข้าสู่ระบบและเชื่อมต่อ</button></div>
+ <div id="cloudSetupStatus" role="status" aria-live="polite" style="margin-top:12px;padding:10px;border-radius:10px;background:#f3f7f3;color:#245b43;font-size:13px">${esc(cloudMessage)}</div>
+ </div>
+ <div class="panel"><div class="itemname">3. Firestore Security Rules</div><div class="sub">เปิด Firestore Database → Rules แล้วแทนที่ด้วยกฎนี้ จากนั้นกด Publish</div>
+ <textarea id="fbRules" rows="13" readonly style="font-family:monospace;font-size:11px">rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    match /shops/{shopId} {
+      allow get: if signedIn() && (
+        !exists(/databases/$(database)/documents/shops/$(shopId))
+        || resource.data.ownerUid == request.auth.uid
+      );
+      allow list: if false;
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.keys().hasAll(['ownerUid', 'data', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'data', 'updatedAt']);
+      allow update: if signedIn()
+        && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.keys().hasAll(['ownerUid', 'data', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['ownerUid', 'data', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}</textarea>
+ <button class="secondary" style="width:100%" onclick="copyFirebaseRules()">คัดลอก Security Rules</button>
+ <div class="sub" style="margin-top:8px">ต้องเปิด Authentication → Sign-in method → Email/Password และสร้าง Firestore Database ด้วย</div></div>
+ <div class="panel"><div class="itemname">ข้อควรรู้</div><div class="sub">ข้อมูลเดิมในเครื่องนี้จะถูกอัปโหลดเป็นข้อมูลเริ่มต้นเมื่อสร้างร้านบนคลาวด์ครั้งแรก หากมีฐานข้อมูลร้านอยู่แล้ว ระบบจะใช้ข้อมูลจากคลาวด์เป็นหลัก ไม่เขียนทับข้อมูลกลางด้วยข้อมูลเก่าในเครื่องโดยอัตโนมัติ</div><div class="sub" style="margin-top:8px">แนะนำให้สำรอง JSON ก่อนเริ่มเชื่อมต่อทุกครั้ง</div></div>`;
+}
+function firebaseFormValues(){
+ const cfg={apiKey:$('#fbApiKey')?.value.trim(),authDomain:$('#fbAuthDomain')?.value.trim(),projectId:$('#fbProjectId')?.value.trim(),appId:$('#fbAppId')?.value.trim(),shopId:$('#fbShopId')?.value.trim(),email:$('#fbEmail')?.value.trim()};
+ const password=$('#fbPassword')?.value||'';
+ if(!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId||!cfg.shopId||!cfg.email||!password)throw new Error('กรุณากรอก Firebase Config, รหัสร้าน, อีเมล และรหัสผ่านให้ครบ');
+ if(!/^[a-zA-Z0-9_-]{3,80}$/.test(cfg.shopId))throw new Error('รหัสร้านใช้ได้เฉพาะ a-z, A-Z, 0-9, _ และ - ความยาว 3–80 ตัว');
+ return {cfg,password};
+}
+function saveCloudConfig(cfg){cloudConfig=cfg;localStorage.setItem('myrestaurant_cloud_config',JSON.stringify(cfg))}
+function cloudSetStatus(message,isError=false){
+ cloudMessage=message;const el=document.getElementById('cloudSetupStatus');
+ if(el){el.textContent=message;el.style.background=isError?'#fff0ee':'#eef7f1';el.style.color=isError?'#a33b35':'#245b43';}
+}
+async function cloudCreateAccount(){
+ cloudSetStatus('กำลังตรวจสอบการเชื่อมต่อ Firebase...');
+ try{const {cfg,password}=firebaseFormValues();saveCloudConfig(cfg);await initFirebase(cfg);cloudSetStatus('โหลด Firebase สำเร็จ กำลังสร้างบัญชี...');
+ const cred=await cloudAuth.createUserWithEmailAndPassword(cfg.email,password);await finishCloudConnection(cred.user,true);cloudSetStatus('สร้างบัญชีและเชื่อมต่อฐานข้อมูลกลางสำเร็จ');
+ }catch(e){cloudSetupError(e)}
+}
+async function cloudConnect(){
+ cloudSetStatus('กำลังเชื่อมต่อ Firebase และตรวจสอบบัญชี...');
+ try{const {cfg,password}=firebaseFormValues();saveCloudConfig(cfg);await initFirebase(cfg);cloudSetStatus('โหลด Firebase สำเร็จ กำลังเข้าสู่ระบบ...');
+ const cred=await cloudAuth.signInWithEmailAndPassword(cfg.email,password);cloudSetStatus('เข้าสู่ระบบสำเร็จ กำลังตรวจสอบข้อมูลร้าน...');
+ await finishCloudConnection(cred.user,false);cloudSetStatus('เชื่อมต่อฐานข้อมูลกลางสำเร็จ');
+ }catch(e){cloudSetupError(e)}
+}
+async function initFirebase(cfg){
+ if(!window.firebase||!window.firebase.auth||!window.firebase.firestore)throw new Error('โหลด Firebase SDK ไม่ครบ กรุณาเปิดอินเทอร์เน็ตแล้วปิด/เปิดไฟล์ใหม่อีกครั้ง');
+ if(!cloudApp){cloudApp=firebase.initializeApp({apiKey:cfg.apiKey,authDomain:cfg.authDomain,projectId:cfg.projectId,appId:cfg.appId});cloudAuth=cloudApp.auth();cloudStore=cloudApp.firestore();await cloudAuth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)}
+ else if(cloudApp.options.projectId!==cfg.projectId)throw new Error('หน้านี้เชื่อมกับ Firebase อีกโปรเจกต์อยู่ กรุณาปิดแล้วเปิดไฟล์ใหม่ก่อนเปลี่ยนโปรเจกต์');
+}
+async function finishCloudConnection(user,isNew){
+ cloudUser=user;const ref=cloudStore.collection('shops').doc(cloudConfig.shopId);
+ const snap=await ref.get();
+ if(!snap.exists){
+   ensureRecordIds(db);await ref.set({ownerUid:user.uid,data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+ }else{
+   const remote=snap.data();if(remote.ownerUid!==user.uid)throw new Error('บัญชีนี้ไม่มีสิทธิ์เข้าถึงร้านดังกล่าว กรุณาตรวจสอบบัญชีและรหัสร้าน');
+   if(remote.data){db=remote.data;['ingredients','menus','purchases','sales','expenses'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});ensureRecordIds(db);localStorage.setItem(KEY,JSON.stringify(db));}
+ }
+ if(cloudUnsubscribe)cloudUnsubscribe();
+ cloudUnsubscribe=ref.onSnapshot(s=>{
+   if(!s.exists)return;const d=s.data();if(d.ownerUid!==cloudUser?.uid||!d.data)return;
+   cloudApplying=true;db=d.data;['ingredients','menus','purchases','sales','expenses'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});
+   ensureRecordIds(db);localStorage.setItem(KEY,JSON.stringify(db));cloudApplying=false;cloudConnected=true;cloudMessage='ซิงก์ข้อมูลล่าสุด '+(d.updatedAt?.toDate?d.updatedAt.toDate().toLocaleTimeString('th-TH'):'');if(tab==='reports')render();else render();
+ },err=>{cloudConnected=false;cloudMessage='ซิงก์ผิดพลาด: '+err.message;if(tab==='reports')render()});
+ cloudConnected=true;cloudMessage='ลงชื่อเข้าใช้แล้ว';localStorage.setItem(KEY,JSON.stringify(db));go('reports');
+}
+function cloudSetupError(e){
+ const code=e?.code||'',friendly={
+ 'auth/email-already-in-use':'อีเมลนี้มีบัญชีแล้ว ให้ใช้ปุ่มเข้าสู่ระบบ',
+ 'auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+ 'auth/invalid-login-credentials':'อีเมลหรือรหัสผ่านไม่ถูกต้อง',
+ 'auth/user-not-found':'ไม่พบบัญชีนี้ใน Firebase Authentication',
+ 'auth/wrong-password':'รหัสผ่านไม่ถูกต้อง',
+ 'auth/weak-password':'รหัสผ่านต้องมีอย่างน้อย 6 ตัวอักษร',
+ 'auth/operation-not-allowed':'ยังไม่ได้เปิด Email/Password ใน Firebase Authentication',
+ 'auth/network-request-failed':'เชื่อมต่อ Firebase ไม่ได้ กรุณาตรวจอินเทอร์เน็ตแล้วลองใหม่',
+ 'permission-denied':'เข้าสู่ระบบแล้ว แต่ Firestore ปฏิเสธการอ่าน/เขียน ตรวจสอบ Security Rules',
+ 'unavailable':'Firestore ยังไม่พร้อมให้บริการ กรุณาลองใหม่'
+ };
+ cloudConnected=false;cloudSetStatus('เชื่อมต่อไม่สำเร็จ: '+(friendly[code]||e?.message||String(e))+(code?' ['+code+']':''),true);console.error('MyRestaurant Firebase error',e);
+}
+function copyFirebaseRules(){const t=$('#fbRules');t.select();document.execCommand('copy');alert('คัดลอก Security Rules แล้ว')}
+function scheduleCloudSave(){
+ if(!cloudConnected||!cloudStore||!cloudUser||cloudApplying)return;
+ clearTimeout(cloudWriteTimer);cloudWriteTimer=setTimeout(async()=>{
+  try{const ref=cloudStore.collection('shops').doc(cloudConfig.shopId);await ref.set({ownerUid:cloudUser.uid,data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});cloudMessage='บันทึกขึ้นคลาวด์แล้ว'}
+  catch(e){cloudConnected=false;cloudMessage='บันทึกคลาวด์ไม่สำเร็จ: '+e.message;console.error(e);if(tab==='reports')render()}
+ },350);
+}
+function cloudSignOut(){if(!cloudAuth)return; if(!confirm('ออกจากระบบฐานข้อมูลกลางในเครื่องนี้? ข้อมูลในเครื่องจะยังคงอยู่'))return; if(cloudUnsubscribe)cloudUnsubscribe();cloudAuth.signOut();cloudConnected=false;cloudUser=null;cloudMessage='ออกจากระบบแล้ว';go('reports')}
+
+async function resumeCloudSession(){
+ try{
+  if(!cloudConfig?.apiKey||!cloudConfig?.projectId||!cloudConfig?.appId||!cloudConfig?.shopId)return;
+  await initFirebase(cloudConfig);
+  const user=await new Promise(resolve=>{let unsub=()=>{};unsub=cloudAuth.onAuthStateChanged(u=>{unsub();resolve(u)})});
+  if(user)await finishCloudConnection(user,false);
+ }catch(e){cloudConnected=false;cloudMessage='ยังเชื่อมต่อคลาวด์ไม่ได้: '+(e.message||e);console.warn(e)}
+}
+
+
+function stableHash(value){let str=JSON.stringify(value),h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
+function ensureRecordIds(data){['sales','purchases','expenses'].forEach(type=>{(data[type]||[]).forEach((x,i)=>{if(!x._id)x._id='legacy-'+type+'-'+stableHash(x)+'-'+i})});return data}
+function newRecordId(){return deviceId+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9)}
+ensureRecordIds(db);
+db.ingredients.forEach(x=>{if(typeof x.stock!=='number')x.stock=0;});
+// Starter ingredient library. Prices and opening stock are left at zero for the owner to fill in.
+const starterIngredients=[
+ ['เนื้อหมู','🥩','กรัม'],['หมูสับ','🥩','กรัม'],['หมูชิ้น','🥩','กรัม'],['หมูกรอบ','🥓','กรัม'],
+ ['เนื้อไก่','🍗','กรัม'],['อกไก่','🍗','กรัม'],['สะโพกไก่','🍗','กรัม'],['เครื่องในไก่','🍗','กรัม'],
+ ['กุ้ง','🦐','กรัม'],['ปลาหมึก','🦑','กรัม'],['อาหารทะเลรวม','🦐','กรัม'],['ไข่ไก่','🥚','ฟอง'],
+ ['ข้าวสาร','🍚','กิโลกรัม'],['ข้าวสวย','🍚','กิโลกรัม'],['เส้นใหญ่','🍜','กรัม'],['มาม่า','🍜','ซอง'],
+ ['กะหล่ำปลี','🥬','กรัม'],['คะน้า','🥬','กรัม'],['ผักบุ้ง','🥬','กรัม'],['ผักกาดขาว','🥬','กรัม'],
+ ['ถั่วฝักยาว','🫛','กรัม'],['แตงกวา','🥒','กรัม'],['มะเขือเทศ','🍅','กรัม'],['แครอท','🥕','กรัม'],
+ ['หอมหัวใหญ่','🧅','กรัม'],['ต้นหอม','🌱','กรัม'],['ผักชี','🌿','กรัม'],['ใบกะเพรา','🌿','กรัม'],
+ ['ใบโหระพา','🌿','กรัม'],['พริกสด','🌶️','กรัม'],['พริกแห้ง','🌶️','กรัม'],['กระเทียม','🧄','กรัม'],
+ ['ขิง','🫚','กรัม'],['มะนาว','🍋','ลูก'],['มะเขือเปราะ','🍆','กรัม'],['พริกหยวก','🫑','กรัม'],
+ ['น้ำมันพืช','🛢️','ลิตร'],['น้ำปลา','🧴','ขวด'],['ซีอิ๊วขาว','🧴','ขวด'],['ซีอิ๊วดำ','🧴','ขวด'],
+ ['ซอสหอยนางรม','🧴','ขวด'],['ซอสปรุงรส','🧴','ขวด'],['ซอสพริก','🧴','ขวด'],['ซอสมะเขือเทศ','🧴','ขวด'],
+ ['น้ำตาลทราย','🧂','กิโลกรัม'],['น้ำตาลปี๊บ','🧂','กิโลกรัม'],['เกลือ','🧂','กิโลกรัม'],['ผงปรุงรส','🧂','ถุง'],
+ ['ผงชูรส','🧂','ถุง'],['พริกป่น','🌶️','ถุง'],['พริกน้ำปลา','🌶️','ซอง'],['พริกน้ำปลา (ถุงใหญ่)','🌶️','ถุง'],
+ ['น้ำส้มสายชู','🧴','ขวด'],['กะทิ','🥥','กล่อง'],['น้ำเปล่า','💧','ขวด'],['น้ำแข็ง','🧊','ถุง'],
+ ['แก๊สหุงต้ม','🔥','ถัง'],['ช้อนส้อม','🥄','แพ็ค'],['ช้อนพลาสติก','🥄','แพ็ค'],['ส้อมพลาสติก','🍴','แพ็ค'],
+ ['กล่องข้าว','🥡','แพ็ค'],['ถุงหิ้ว','🛍️','แพ็ค'],['ถุงร้อน','🛍️','แพ็ค'],['ถุงเย็น','🛍️','แพ็ค'],
+ ['หนังยาง','➰','ถุง'],['ทิชชู่','🧻','แพ็ค'],['น้ำอัดลม','🥤','ขวด'],['น้ำอัดลมกระป๋อง','🥤','กระป๋อง']
+];
+const existingIngredientNames=new Set(db.ingredients.map(x=>x.name.trim().toLowerCase()));
+starterIngredients.forEach(([name,icon,unit])=>{if(!existingIngredientNames.has(name.toLowerCase()))db.ingredients.push({name,icon,price:0,unit,stock:0})});
+localStorage.setItem(KEY,JSON.stringify(db));
+const MENU_CATALOG_VERSION=3;
+if(db.menuCatalogVersion!==MENU_CATALOG_VERSION){
+ const catalog=[
+  ['กระเพราไก่','🍗',50],['กะเพราหมูสับ','🍳',50],['กะเพราหมูชิ้น','🥩',50],['กะเพราทะเล','🦐',60],['กะเพราหมูกรอบ','🥓',60],['กะเพราเครื่องใน','🍗',50],
+  ['ผัดพริกแกงใต้หมู','🌶️',50],['ผัดพริกแกงใต้ไก่','🍗',50],['ผัดพริกแกงใต้หมูกรอบ','🥓',60],['ผัดพริกแกงใต้ทะเล','🦐',60],
+  ['ข้าวผัดหมู','🍚',50],['ข้าวผัดไก่','🍗',50],['ข้าวผัดทะเล','🍤',60],
+  ['คะน้าหมูกรอบ','🥬',60],['คะน้าทะเล','🦐',60],['คะน้าหมูชิ้น','🥩',50],
+  ['ผัดพริกหยวกหมู','🫑',50],['ผัดพริกหยวกทะเล','🦐',60],['ผัดพริกหยวกไก่','🍗',50],
+  ['ข้าวไข่เจียวหมูสับ','🍳',50],
+  ['ทะเลกระเทียมพริกไทย','🦐',60],['หมูกระเทียมพริกไทย','🥩',50],['ไก่กระเทียมพริกไทย','🍗',50],
+  ['โค้กขวด','🥤',15],['โค้กแก้ว','🥤',25]
+ ];
+ // Replace the menu list with the owner's confirmed catalog; keep recipes for names that still exist.
+ const oldMenus=new Map((Array.isArray(db.menus)?db.menus:[]).map(m=>[m.name,m]));
+ db.menus=catalog.map(([name,icon,price])=>{
+   const old=oldMenus.get(name);
+   return {name,icon,price,recipe:old?.recipe||[]};
+ });
+ db.menuCatalogVersion=MENU_CATALOG_VERSION;
+ localStorage.setItem(KEY,JSON.stringify(db));
+}
+if(!Array.isArray(db.menus)) db.menus=[];
+db.menus.forEach(m=>{if(!m.unit)m.unit=/โค้กแก้ว/.test(m.name||'')?'แก้ว':(/โค้กขวด|น้ำอัดลม/.test(m.name||'')?'ขวด':'จาน');});
+
+let tab='home', selectedDate=new Date().toISOString().slice(0,10), month=new Date();
+const $=s=>document.querySelector(s), money=n=>'฿'+Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+const today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render();scheduleCloudSave()}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function totals(date){let sales=db.sales.filter(x=>x.date===date), buys=db.purchases.filter(x=>x.date===date), ex=db.expenses.filter(x=>x.date===date);
+let income=sales.reduce((a,x)=>a+x.qty*(x.price+((x.friedEgg||0)+(x.omlette||0))*10),0), cost=sales.reduce((a,x)=>a+x.cost,0), purchase=buys.reduce((a,x)=>a+x.total,0), other=ex.reduce((a,x)=>a+x.amount,0);
+return {income,cost,purchase,other,plates:sales.reduce((a,x)=>a+x.qty,0),profit:income-cost-other}}
+function go(t){tab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+$('#today').textContent=new Date().toLocaleDateString('th-TH',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+function render(){let a=$('#app'); if(tab==='home')home(a);if(tab==='ingredients')ingredients(a);if(tab==='menus')menus(a);if(tab==='calendar')calendar(a);if(tab==='reports')reports(a)}
+function home(a){let t=totals(today());a.innerHTML=`
+<div class="hero"><div class="label">กำไรจากการขายวันนี้ (ประมาณการต้นทุนสูตร)</div><div class="profit">${money(t.profit)}</div><div class="stats">
+<div class="stat"><span class="ico">💰</span><div class="label">รายรับวันนี้</div><b>${money(t.income)}</b></div>
+<div class="stat"><span class="ico">🛒</span><div class="label">ซื้อวัตถุดิบวันนี้</div><b>${money(t.purchase)}</b></div>
+<div class="stat"><span class="ico">🍽️</span><div class="label">ขายได้วันนี้</div><b>${t.plates} จาน</b></div>
+<div class="stat"><span class="ico">🧾</span><div class="label">รายจ่ายอื่น</div><b>${money(t.other)}</b></div></div></div>
+<div class="section"><h2>บันทึกรายการ</h2><span class="muted">ทำรายการได้ทันที</span></div>
+<div class="actions"><button class="action" onclick="saleForm()"><span>🍛</span>บันทึกยอดขาย</button><button class="action" onclick="purchaseForm()"><span>🛍️</span>ซื้อของเข้าร้าน</button><button class="action" onclick="expenseForm()"><span>💸</span>รายจ่ายอื่น</button><button class="action" onclick="go('menus')"><span>📋</span>จัดการเมนู</button></div>
+<div class="section"><h2>รายการวันนี้</h2><span class="muted">${new Date().toLocaleDateString('th-TH')}</span></div>${dayEntries(today())}`;}
+function dayEntries(d){let rows=[...db.sales.map((x,i)=>({...x,_type:'sale',_idx:i})).filter(x=>x.date===d),...db.purchases.map((x,i)=>({...x,_type:'purchase',_idx:i})).filter(x=>x.date===d),...db.expenses.map((x,i)=>({...x,_type:'expense',_idx:i})).filter(x=>x.date===d)];
+return rows.length?rows.map(x=>{let desc=x._type==='sale'?`ขาย ${x.qty} จาน · ไข่ดาว ${x.friedEgg||0} · ไข่เจียว ${x.omlette||0}`:x._type==='purchase'?`ซื้อ ${x.qty} ${x.unit}`:'รายจ่ายอื่น';let amount=x._type==='sale'?x.qty*(x.price+((x.friedEgg||0)+(x.omlette||0))*10):x._type==='purchase'?x.total:x.amount;return `<div class="panel row"><div style="min-width:0"><div class="itemname">${esc(x.menu||x.name)}</div><div class="sub">${esc(desc)}</div><b>${money(amount)}</b></div><div class="toolbar" style="flex:0 0 auto"><button class="secondary small" onclick="editEntry('${x._type}',${x._idx})">แก้ไข</button><button class="danger small" onclick="deleteEntry('${x._type}',${x._idx})">ลบ</button></div></div>`}).join(''):'<div class="empty">ยังไม่มีรายการในวันนี้</div>'}
+function deleteEntry(type,i){if(!confirm('ยืนยันลบรายการนี้หรือไม่?'))return;if(type==='sale'){let x=db.sales[i];let m=db.menus.find(m=>m.name===x.menu);if(m)(m.recipe||[]).forEach(r=>{if(db.ingredients[r.id])db.ingredients[r.id].stock=(db.ingredients[r.id].stock||0)+r.qty*x.qty});db.sales.splice(i,1)}else if(type==='purchase'){let x=db.purchases[i];let ing=db.ingredients[x.ingredientId];if(ing)ing.stock=Math.max(0,(ing.stock||0)-x.qty);db.purchases.splice(i,1)}else db.expenses.splice(i,1);save();if(tab==='calendar')go('calendar')}
+function editEntry(type,i){let x=type==='sale'?db.sales[i]:type==='purchase'?db.purchases[i]:db.expenses[i];if(!x)return;let fields=type==='sale'?`<label>จำนวนจาน</label><input id="editqty" type="number" min="1" value="${x.qty}"><label>ราคาฐานต่อจาน</label><input id="editprice" type="number" min="0" value="${x.price}"><label>ไข่ดาวต่อจาน</label><input id="editfried" type="number" min="0" value="${x.friedEgg||0}"><label>ไข่เจียวต่อจาน</label><input id="editomelette" type="number" min="0" value="${x.omlette||0}">`:type==='purchase'?`<label>จำนวน</label><input id="editqty" type="number" min="0" step=".01" value="${x.qty}"><label>ยอดซื้อ</label><input id="editamount" type="number" min="0" step=".01" value="${x.total}">`:`<label>ชื่อรายการ</label><input id="editname" value="${esc(x.name)}"><label>จำนวนเงิน</label><input id="editamount" type="number" min="0" value="${x.amount}">`;
+$('#app').innerHTML=`<div class="section"><h2>แก้ไขรายการ</h2><button class="secondary" onclick="go('calendar')">กลับ</button></div><div class="panel"><label>วันที่</label><input id="editdate" type="date" value="${x.date}">${fields}<button style="width:100%" onclick="saveEntryEdit('${type}',${i})">บันทึกการแก้ไข</button></div>`}
+function saveEntryEdit(type,i){let x=type==='sale'?db.sales[i]:type==='purchase'?db.purchases[i]:db.expenses[i];x.date=$('#editdate').value;if(type==='sale'){x.qty=+$('#editqty').value;x.price=+$('#editprice').value;x.friedEgg=+$('#editfried').value;x.omlette=+$('#editomelette').value}else if(type==='purchase'){let ing=db.ingredients[x.ingredientId];if(ing)ing.stock=(ing.stock||0)-x.qty+(+$('#editqty').value);x.qty=+$('#editqty').value;x.total=+$('#editamount').value}else{x.name=$('#editname').value.trim();x.amount=+$('#editamount').value}save();go('calendar')}
+function ingredients(a){a.innerHTML=`<div class="section"><h2>วัตถุดิบของร้าน</h2><button onclick="ingredientForm()">＋ เพิ่มวัตถุดิบ</button></div><div class="muted" style="margin:0 2px 12px">กำหนดราคาและหน่วย เพื่อใช้คำนวณต้นทุนสูตรอาหาร</div>${db.ingredients.length?db.ingredients.map((x,i)=>`<div class="panel row"><div style="display:flex;gap:11px;align-items:center"><div style="font-size:27px">${esc(x.icon)}</div><div><div class="itemname">${esc(x.name)}</div><div class="sub">${money(x.price)} / ${esc(x.unit)} · คงเหลือ ${Number(x.stock||0).toLocaleString()} ${esc(x.unit)}</div></div></div><button class="secondary small" onclick="editIngredient(${i})">แก้ไข</button></div>`).join(''):'<div class="empty">ยังไม่มีวัตถุดิบ กดเพิ่มวัตถุดิบเพื่อเริ่มต้น</div>'}`}
+function ingredientForm(i=-1){let x=i<0?{name:'',icon:'🥬',price:'',unit:'กรัม'}:db.ingredients[i];$('#app').innerHTML=`<div class="section"><h2>${i<0?'เพิ่มวัตถุดิบ':'แก้ไขวัตถุดิบ'}</h2><button class="secondary" onclick="go('ingredients')">กลับ</button></div><div class="panel"><label>ชื่อวัตถุดิบ</label><input id="iname" value="${esc(x.name)}" placeholder="เช่น หมูสับ"><label>ไอคอน (Emoji)</label><input id="iicon" value="${esc(x.icon)}" placeholder="🐷"><div class="formgrid"><div><label>ราคา (บาท) ต่อหน่วย</label><input id="iprice" type="number" min="0" step="0.01" value="${x.price}"></div><div><label>หน่วย</label><select id="iunit">${['กรัม','กิโลกรัม','มิลลิลิตร','ลิตร','ชิ้น','ฟอง','ลูก','ซอง','ถุง','แพ็ค','ขวด','กระป๋อง','กล่อง','ถัง'].map(u=>`<option ${u===x.unit?'selected':''}>${u}</option>`).join('')}</select></div><div class="full"><label>สต็อกตั้งต้นคงเหลือ (${esc(x.unit)})</label><input id="istock" type="number" min="0" step="0.01" value="${x.stock||0}"></div></div><button style="width:100%" onclick="saveIngredient(${i})">บันทึกวัตถุดิบ</button></div>`}
+function editIngredient(i){ingredientForm(i)}
+function saveIngredient(i){let x={name:$('#iname').value.trim(),icon:$('#iicon').value.trim()||'🥬',price:+$('#iprice').value,unit:$('#iunit').value};if(!x.name||x.price<0)return alert('กรุณากรอกชื่อและราคาให้ถูกต้อง');if(i<0)db.ingredients.push(x);else db.ingredients[i]=x;save();go('ingredients')}
+function menus(a){a.innerHTML=`<div class="section"><h2>เมนูอาหาร</h2><button onclick="menuForm()">＋ เพิ่มเมนู</button></div><div class="muted" style="margin:0 2px 12px">แก้ไขราคา สูตร ลบเมนู และใช้ปุ่ม ↑ ↓ เพื่อจัดลำดับเมนูได้</div>${db.menus.length?db.menus.map((m,i)=>`<div class="panel"><div class="row"><div style="min-width:0;flex:1"><div class="itemname">${esc(m.icon)} ${esc(m.name)}</div><div class="sub">ราคาขาย ${money(m.price)} · ต้นทุนสูตร ${money(recipeCost(m))}/จาน</div></div><div class="toolbar" style="flex:0 0 auto;align-items:center"><button class="secondary small order-btn" onclick="moveMenu(${i},-1)" ${i===0?'disabled':''} aria-label="เลื่อนขึ้น">↑</button><button class="secondary small order-btn" onclick="moveMenu(${i},1)" ${i===db.menus.length-1?'disabled':''} aria-label="เลื่อนลง">↓</button><button class="secondary small" onclick="menuForm(${i})">แก้ไข</button><button class="danger small" onclick="deleteMenu(${i})">ลบ</button></div></div></div>`).join(''):'<div class="empty">ยังไม่มีเมนูอาหาร</div>'}`}
+function moveMenu(i,step){const j=i+step;if(j<0||j>=db.menus.length)return;[db.menus[i],db.menus[j]]=[db.menus[j],db.menus[i]];save();go('menus')}
+function deleteMenu(i){let name=db.menus[i]?.name;if(!name)return;if(!confirm('ยืนยันลบเมนู “'+name+'” ?\\nประวัติยอดขายเก่าจะยังคงอยู่'))return;db.menus.splice(i,1);save();go('menus')}
+function recipeCost(m){return (m.recipe||[]).reduce((s,r)=>{let ing=db.ingredients[r.id];return s+(ing?ing.price*r.qty:0)},0)}
+function menuForm(i=-1){let m=i<0?{name:'',icon:'🍛',price:'',recipe:[]}:JSON.parse(JSON.stringify(db.menus[i]));$('#app').innerHTML=`<div class="section"><h2>${i<0?'เพิ่มเมนูอาหาร':'แก้ไขเมนูอาหาร'}</h2><button class="secondary" onclick="go('menus')">กลับ</button></div><div class="panel"><label>ชื่อเมนู</label><input id="mname" value="${esc(m.name)}" placeholder="เช่น กะเพราหมูสับ"><div class="formgrid"><div><label>ไอคอน</label><input id="micon" value="${esc(m.icon)}"></div><div><label>ราคาขายต่อหน่วย</label><input id="mprice" type="number" value="${m.price}" min="0"></div></div><label>หน่วยขาย</label><select id="munit"><option value="จาน" ${m.unit==='จาน'?'selected':''}>จาน</option><option value="แก้ว" ${m.unit==='แก้ว'?'selected':''}>แก้ว</option><option value="ขวด" ${m.unit==='ขวด'?'selected':''}>ขวด</option><option value="ชุด" ${m.unit==='ชุด'?'selected':''}>ชุด</option><option value="กล่อง" ${m.unit==='กล่อง'?'selected':''}>กล่อง</option><option value="ชิ้น" ${m.unit==='ชิ้น'?'selected':''}>ชิ้น</option></select><div class="section"><h2>สูตรวัตถุดิบต่อ 1 ${esc(m.unit||'จาน')}</h2></div><div id="recipe">${recipeRows(m.recipe)}</div><button class="secondary" onclick="addRecipeRow()">＋ เพิ่มวัตถุดิบในสูตร</button><button style="width:100%;margin-top:14px" onclick="saveMenu(${i})">บันทึกเมนู</button>${i>=0?`<button class="danger" style="width:100%;margin-top:8px" onclick="deleteMenu(${i})">ลบเมนูนี้</button>`:''}</div>`}
+function recipeRows(rows){return rows.map((r,j)=>`<div class="formgrid" data-row="${j}"><div><label>วัตถุดิบ</label><select class="rid">${db.ingredients.map((x,k)=>`<option value="${k}" ${k===r.id?'selected':''}>${esc(x.icon)} ${esc(x.name)} (${x.unit})</option>`).join('')}</select></div><div><label>ปริมาณต่อจาน (${db.ingredients[r.id]?.unit||'หน่วย'})</label><input class="rqty" type="number" min="0" step="0.01" value="${r.qty}"></div></div>`).join('')||'<div class="muted">ยังไม่ได้ใส่สูตรวัตถุดิบ</div>'}
+function addRecipeRow(){let box=$('#recipe');let n=box.querySelectorAll('[data-row]').length;box.insertAdjacentHTML('beforeend',recipeRows([{id:0,qty:0}]).replace('data-row="0"',`data-row="${n}"`))}
+function saveMenu(i){let recipe=[...document.querySelectorAll('#recipe [data-row]')].map(r=>({id:+r.querySelector('.rid').value,qty:+r.querySelector('.rqty').value})).filter(r=>db.ingredients[r.id]&&r.qty>0);let m={name:$('#mname').value.trim(),icon:$('#micon').value.trim()||'🍛',price:+$('#mprice').value,unit:$('#munit').value||'จาน',recipe};if(!m.name||m.price<0)return alert('กรุณากรอกชื่อเมนูและราคา');if(i<0)db.menus.push(m);else db.menus[i]=m;save();go('menus')}
+function saleForm(){if(!db.menus.length)return alert('เพิ่มเมนูก่อนบันทึกยอดขาย');$('#app').innerHTML=`<div class="section"><h2>บันทึกยอดขาย</h2><button class="secondary" onclick="go('home')">กลับ</button></div><div class="panel"><label>วันที่ขาย</label><input id="sdate" type="date" value="${today()}"><label>เลือกเมนู</label><select id="smenu" onchange="updateSalePrice()">${db.menus.map((m,i)=>`<option value="${i}">${esc(m.name)} · ${money(m.price)}/${esc(m.unit||'จาน')}</option>`).join('')}</select><label id="qtylabel">จำนวนขาย (จาน)</label><input id="sqty" type="number" min="1" value="1" oninput="updateSalePrice()"><label id="pricelabel">ราคาฐานต่อจาน (บาท)</label><input id="sprice" type="number" value="${db.menus[0].price}" readonly aria-readonly="true" style="background:#f1f7f2;color:var(--green);font-weight:700"><div class="sub" style="margin-top:5px">ดึงราคาจากเมนูอัตโนมัติ แก้ไขราคาได้ที่หน้าเมนูอาหาร</div><div id="eggsection"><div class="section"><h2>ไข่เพิ่ม (ฟองละ 10 บาท)</h2></div><div class="formgrid"><div><label>ไข่ดาว (ฟองต่อจาน)</label><input id="sfried" type="number" min="0" value="0" oninput="updateSalePrice()"></div><div><label>ไข่เจียว (ฟองต่อจาน)</label><input id="somlette" type="number" min="0" value="0" oninput="updateSalePrice()"></div></div></div><div class="panel" style="background:#f1f7f2"><div class="row" id="eggrow"><span class="muted">เพิ่มไข่ต่อจาน</span><b id="eggextra">${money(0)}</b></div><div class="row"><span class="muted" id="perplatelabel">รวมต่อจาน</span><b id="perplate">${money(db.menus[0].price)}</b></div><div class="row"><span class="muted">ยอดขายรวม</span><b id="saletotal" style="font-size:22px;color:var(--green)">${money(db.menus[0].price)}</b></div></div><button style="width:100%" onclick="saveSale()">บันทึกยอดขาย</button></div>`;updateSalePrice()}
+function updateSalePrice(){if(!$('#smenu'))return;let m=db.menus[+$('#smenu').value],unit=m.unit||'จาน',price=Number(m.price)||0,qty=Math.max(0,+$('#sqty').value||0),isFood=unit==='จาน',fried=isFood?Math.max(0,+$('#sfried').value||0):0,omlette=isFood?Math.max(0,+$('#somlette').value||0):0,extra=(fried+omlette)*10;$('#qtylabel').textContent=`จำนวนขาย (${unit})`;$('#pricelabel').textContent=`ราคาฐานต่อ${unit} (บาท)`;$('#perplatelabel').textContent=`รวมต่อ${unit}`;$('#sprice').value=price;$('#eggsection').style.display=isFood?'':'none';$('#eggrow').style.display=isFood?'':'none';$('#eggextra').textContent=money(extra);$('#perplate').textContent=money(price+extra);$('#saletotal').textContent=money((price+extra)*qty)}
+function saveSale(){let m=db.menus[+$('#smenu').value],qty=+$('#sqty').value,price=Number(m.price)||0,fried=(m.unit||'จาน')==='จาน'?Math.max(0,+$('#sfried').value||0):0,omlette=(m.unit||'จาน')==='จาน'?Math.max(0,+$('#somlette').value||0):0;if(!qty||qty<1||price<0)return alert('ตรวจสอบจำนวนและราคา');if(fried+omlette>3)return alert('จำนวนไข่เพิ่มสูงสุด 3 ฟองต่อจาน');let shortages=(m.recipe||[]).filter(r=>db.ingredients[r.id]&&(db.ingredients[r.id].stock||0)<r.qty*qty);if(shortages.length){let msg=shortages.map(r=>`${db.ingredients[r.id].name}: มี ${db.ingredients[r.id].stock||0} ต้องใช้ ${r.qty*qty}`).join('\\n');if(!confirm('วัตถุดิบบางรายการไม่พอ:\\n'+msg+'\\n\\nต้องการบันทึกต่อหรือไม่?'))return;}(m.recipe||[]).forEach(r=>{if(db.ingredients[r.id])db.ingredients[r.id].stock=(db.ingredients[r.id].stock||0)-r.qty*qty;});db.sales.push({_id:newRecordId(),date:$('#sdate').value,menu:m.name,qty,price,unit:m.unit||'จาน',friedEgg:fried,omlette,cost:recipeCost(m)*qty,recipeSnapshot:(m.recipe||[]).map(r=>({ingredientName:db.ingredients[r.id]?.name||'',qty:r.qty}))});save();go('home')}
+function purchaseForm(){if(!db.ingredients.length)return alert('เพิ่มวัตถุดิบก่อนบันทึกซื้อของ');$('#app').innerHTML=`<div class="section"><h2>ซื้อของเข้าร้าน</h2><button class="secondary" onclick="go('home')">กลับ</button></div><div class="panel"><label>วันที่ซื้อ</label><input id="pdate" type="date" value="${today()}"><label>วัตถุดิบ</label><select id="ping" onchange="updatePurchaseUnit()">${db.ingredients.map((x,i)=>`<option value="${i}">${esc(x.icon)} ${esc(x.name)}</option>`).join('')}</select><div class="formgrid"><div><label>จำนวน</label><input id="pqty" type="number" min="0" step=".01" value="1"></div><div><label>หน่วย</label><input id="punit" disabled value="${esc(db.ingredients[0].unit)}"></div></div><label>ยอดซื้อรวม (บาท)</label><input id="ptotal" type="number" min="0" step=".01"><button style="width:100%" onclick="savePurchase()">บันทึกการซื้อ</button></div>`}
+function updatePurchaseUnit(){$('#punit').value=db.ingredients[+$('#ping').value].unit}
+function savePurchase(){let x=db.ingredients[+$('#ping').value],qty=+$('#pqty').value,total=+$('#ptotal').value;if(qty<=0||total<0)return alert('ตรวจสอบจำนวนและยอดซื้อ');db.purchases.push({_id:newRecordId(),date:$('#pdate').value,ingredientId:+$('#ping').value,name:x.name,qty,unit:x.unit,total});x.stock=(x.stock||0)+qty;save();go('home')}
+function expenseForm(){$('#app').innerHTML=`<div class="section"><h2>รายจ่ายอื่น</h2><button class="secondary" onclick="go('home')">กลับ</button></div><div class="panel"><label>วันที่</label><input id="edate" type="date" value="${today()}"><label>รายการ</label><input id="ename" placeholder="เช่น ค่าแก๊ส ค่าเช่า ค่าน้ำ"><label>จำนวนเงิน (บาท)</label><input id="eamount" type="number" min="0" step=".01"><button style="width:100%" onclick="saveExpense()">บันทึกรายจ่าย</button></div>`}
+function saveExpense(){let name=$('#ename').value.trim(),amount=+$('#eamount').value;if(!name||amount<0)return alert('กรอกข้อมูลให้ครบ');db.expenses.push({_id:newRecordId(),date:$('#edate').value,name,amount});save();go('home')}
+function calendar(a){let y=month.getFullYear(),m=month.getMonth(),first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();let cells=Array(first).fill('<div></div>');for(let d=1;d<=days;d++){let ds=`${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`,t=totals(ds);cells.push(`<button class="day ${ds===selectedDate?'sel':''}" onclick="selectedDate='${ds}';render()">${d}<small>${t.income||t.purchase||t.other?money(t.income-t.cost-t.other):''}</small></button>`)}a.innerHTML=`<div class="section"><h2>ปฏิทินบัญชี</h2><span class="pill">${selectedDate}</span></div><div class="row" style="margin-bottom:12px"><button class="secondary" onclick="changeMonth(-1)">‹ เดือนก่อน</button><b>${month.toLocaleDateString('th-TH',{month:'long',year:'numeric'})}</b><button class="secondary" onclick="changeMonth(1)">เดือนถัดไป ›</button></div><div class="calendar">${['อา','จ','อ','พ','พฤ','ศ','ส'].map(x=>`<div class="muted" style="text-align:center">${x}</div>`).join('')}${cells.join('')}</div><div class="section"><h2>รายการวันที่เลือก</h2></div><div class="panel"><div class="row"><span class="muted">รายรับ</span><b>${money(totals(selectedDate).income)}</b></div><div class="row"><span class="muted">ซื้อวัตถุดิบ</span><b>${money(totals(selectedDate).purchase)}</b></div><div class="row"><span class="muted">กำไรจากการขาย*</span><b>${money(totals(selectedDate).profit)}</b></div><div class="sub">*คำนวณต้นทุนจากสูตรเมนูและรายจ่ายอื่น ไม่หักยอดซื้อวัตถุดิบซ้ำ</div></div>${dayEntries(selectedDate)}`}
+function changeMonth(n){month=new Date(month.getFullYear(),month.getMonth()+n,1);render()}
+function reports(a){let dates=[...new Set([...db.sales,...db.purchases,...db.expenses].map(x=>x.date))].sort();let sum=dates.reduce((s,d)=>{let t=totals(d);s.income+=t.income;s.cost+=t.cost;s.purchase+=t.purchase;s.other+=t.other;s.plates+=t.plates;s.profit+=t.profit;return s},{income:0,cost:0,purchase:0,other:0,plates:0,profit:0});a.innerHTML=`<div class="section"><h2>สรุปผลประกอบการ</h2><button class="secondary small" onclick="exportCSV()">ส่งออก Excel</button></div><div class="hero"><div class="label">กำไรจากการขายสะสม*</div><div class="profit">${money(sum.profit)}</div><div class="stats"><div class="stat"><div class="label">รายรับรวม</div><b>${money(sum.income)}</b></div><div class="stat"><div class="label">ต้นทุนสูตรอาหาร</div><b>${money(sum.cost)}</b></div><div class="stat"><div class="label">ซื้อวัตถุดิบ</div><b>${money(sum.purchase)}</b></div><div class="stat"><div class="label">จำนวนจาน</div><b>${sum.plates} จาน</b></div></div></div><div class="section"><h2>แนวโน้มกำไร 7 วันล่าสุด</h2></div><div class="panel">${profitChart()}</div>
+<div class="section"><h2>วัตถุดิบใกล้หมด</h2></div>${db.ingredients.filter(x=>(x.stock||0)<=5).length?db.ingredients.filter(x=>(x.stock||0)<=5).map(x=>`<div class="panel row"><div>${esc(x.icon)} ${esc(x.name)}<div class="sub">คงเหลือ ${x.stock||0} ${esc(x.unit)}</div></div><span class="pill" style="background:#fff0ee;color:#b94b45">ใกล้หมด</span></div>`).join(''):'<div class="panel muted">ไม่มีวัตถุดิบที่ต่ำกว่า 5 หน่วย</div>'}
+<div class="section"><h2>ประวัติการซื้อวัตถุดิบ</h2></div>${purchaseHistory()}
+<div class="section"><h2>สรุปตามวัน</h2></div>${dates.length?`<div class="panel"><table><thead><tr><th>วันที่</th><th>รายรับ</th><th>กำไร*</th></tr></thead><tbody>${dates.slice().reverse().map(d=>`<tr><td>${new Date(d+'T00:00:00').toLocaleDateString('th-TH')}</td><td>${money(totals(d).income)}</td><td>${money(totals(d).profit)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีข้อมูลบัญชี</div>'}${cloudPanel()}<div class="panel"><div class="itemname">ข้อมูลและการสำรอง</div><div class="sub">ข้อมูลสำรองในเครื่องนี้ยังคงใช้งานได้ หากเชื่อม Firebase แล้ว ข้อมูลจะซิงก์ไปยังฐานข้อมูลกลางอัตโนมัติ</div><div class="sub" style="margin-top:6px">รหัสเครื่องนี้: ${esc(deviceId)}</div><div class="toolbar" style="margin-top:12px"><button onclick="exportData()">สำรอง / ส่งออก JSON</button><button class="secondary" onclick="importData()">รวมข้อมูลจากเครื่องอื่น</button><button class="secondary" onclick="exportCSV()">ส่งออก CSV เปิดด้วย Excel</button><button class="secondary" onclick="cloudSignOut()">ออกจากระบบคลาวด์</button><button class="danger" onclick="clearData()">ล้างข้อมูลทั้งหมด</button></div><input id="importfile" type="file" accept="application/json" class="hidden" onchange="loadData(event)"><div class="sub" style="margin-top:10px">*กำไรเป็นค่าประมาณจากต้นทุนสูตรอาหาร ไม่ใช่การตัดสต็อกจริง</div></div>`}
+function exportData(){ensureRecordIds(db);db.schemaVersion=2;let payload={...db,_export:{app:'MyRestaurant',version:'1.9',exportedAt:new Date().toISOString(),deviceId}};let blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download='my-restaurant-backup-'+today()+'.json';link.click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
+function importData(){$('#importfile').click()}
+function mergeData(incoming){
+ if(!incoming||typeof incoming!=='object'||!Array.isArray(incoming.sales)||!Array.isArray(incoming.ingredients)||!Array.isArray(incoming.menus))throw new Error('รูปแบบไฟล์ไม่ถูกต้อง หรือไม่ใช่ไฟล์สำรอง MyRestaurant');
+ ensureRecordIds(incoming);['purchases','expenses'].forEach(k=>{if(!Array.isArray(incoming[k]))incoming[k]=[]});
+ const norm=s=>String(s||'').trim().toLowerCase();
+ const freshImport=db.sales.length===0&&db.purchases.length===0&&db.expenses.length===0&&db.ingredients.every(x=>(Number(x.stock)||0)===0)&&db.menus.every(x=>!(x.recipe||[]).length);
+ const beforeIngredientNames=new Set(freshImport?[]:db.ingredients.map(x=>norm(x.name)));
+ let addedIngredients=0,addedMenus=0,addedSales=0,addedPurchases=0,addedExpenses=0;
+ if(freshImport){
+  const oldIngredients=db.ingredients.slice(),oldMenus=db.menus.slice();
+  db.ingredients=(incoming.ingredients||[]).map(x=>({...x,stock:Number(x.stock)||0}));
+  const ingNames=new Set(db.ingredients.map(x=>norm(x.name)));oldIngredients.forEach(x=>{if(!ingNames.has(norm(x.name)))db.ingredients.push(x)});
+  db.menus=(incoming.menus||[]).map(x=>({...x,recipe:Array.isArray(x.recipe)?x.recipe:[]}));
+  const menuNames=new Set(db.menus.map(x=>norm(x.name)));oldMenus.forEach(x=>{if(!menuNames.has(norm(x.name)))db.menus.push(x)});
+  addedIngredients=incoming.ingredients.length;addedMenus=incoming.menus.length;
+ }
+ const ingredientMap=new Map(db.ingredients.map((x,i)=>[norm(x.name),i]));
+ if(!freshImport){(incoming.ingredients||[]).forEach(x=>{let k=norm(x.name);if(k&&!ingredientMap.has(k)){let copy={...x,stock:Number(x.stock)||0};ingredientMap.set(k,db.ingredients.length);db.ingredients.push(copy);addedIngredients++}});}
+ const menuMap=new Map(db.menus.map((x,i)=>[norm(x.name),i]));
+ if(!freshImport){(incoming.menus||[]).forEach(x=>{let k=norm(x.name);if(k&&!menuMap.has(k)){db.menus.push({...x,recipe:Array.isArray(x.recipe)?x.recipe:[]});menuMap.set(k,db.menus.length-1);addedMenus++}});}
+ const existingIds={sales:new Set(db.sales.map(x=>x._id)),purchases:new Set(db.purchases.map(x=>x._id)),expenses:new Set(db.expenses.map(x=>x._id))};
+ const newPurchases=[],newSales=[];
+ (incoming.purchases||[]).forEach(x=>{if(!existingIds.purchases.has(x._id)){let name=x.name||incoming.ingredients?.[x.ingredientId]?.name||'';let idx=ingredientMap.get(norm(name));db.purchases.push({...x,name,ingredientId:idx??x.ingredientId});existingIds.purchases.add(x._id);newPurchases.push({...x,name});addedPurchases++}});
+ (incoming.sales||[]).forEach(x=>{if(!existingIds.sales.has(x._id)){db.sales.push({...x});existingIds.sales.add(x._id);newSales.push(x);addedSales++}});
+ (incoming.expenses||[]).forEach(x=>{if(!existingIds.expenses.has(x._id)){db.expenses.push({...x});existingIds.expenses.add(x._id);addedExpenses++}});
+ // Apply only the newly imported stock movements to ingredients that already existed on this device.
+ // New ingredients retain the imported stock snapshot, avoiding double-counting their imported history.
+ if(!freshImport)newPurchases.forEach(x=>{let k=norm(x.name);if(beforeIngredientNames.has(k)){let idx=ingredientMap.get(k);if(idx!==undefined)db.ingredients[idx].stock=(Number(db.ingredients[idx].stock)||0)+(Number(x.qty)||0)}});
+ if(!freshImport)newSales.forEach(sale=>{let menu=db.menus.find(m=>norm(m.name)===norm(sale.menu));let recipe=Array.isArray(sale.recipeSnapshot)?sale.recipeSnapshot:null;
+  if(!recipe&&menu)recipe=(menu.recipe||[]).map(r=>({ingredientName:db.ingredients[r.id]?.name||'',qty:r.qty}));
+  (recipe||[]).forEach(r=>{let k=norm(r.ingredientName);if(beforeIngredientNames.has(k)){let idx=ingredientMap.get(k);if(idx!==undefined)db.ingredients[idx].stock=(Number(db.ingredients[idx].stock)||0)-(Number(r.qty)||0)*(Number(sale.qty)||0)}});
+ });
+ save();return {addedIngredients,addedMenus,addedSales,addedPurchases,addedExpenses};
+}
+function loadData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let incoming=JSON.parse(r.result);let result=mergeData(incoming);alert('รวมข้อมูลสำเร็จ\n\nเพิ่มวัตถุดิบ '+result.addedIngredients+' รายการ\nเพิ่มเมนู '+result.addedMenus+' รายการ\nเพิ่มยอดขาย '+result.addedSales+' รายการ\nเพิ่มประวัติซื้อ '+result.addedPurchases+' รายการ\nเพิ่มรายจ่าย '+result.addedExpenses+' รายการ\n\nรายการที่มีอยู่แล้วจะไม่ถูกนำเข้าซ้ำ\nสต๊อกของวัตถุดิบเดิมปรับตามรายการใหม่ที่นำเข้าแล้ว')}catch(err){alert('ไม่สามารถรวมไฟล์ได้: '+err.message)}finally{e.target.value=''}};r.readAsText(f)}
+function clearData(){if(confirm('ต้องการล้างข้อมูลทั้งหมดหรือไม่? แนะนำให้สำรองข้อมูลก่อน')){db={ingredients:[],menus:[],purchases:[],sales:[],expenses:[]};save()}}
+
+function profitChart(){let arr=[];for(let k=6;k>=0;k--){let d=new Date();d.setDate(d.getDate()-k);let ds=d.toISOString().slice(0,10);arr.push({label:d.getDate(),v:totals(ds).profit})}let max=Math.max(1,...arr.map(x=>Math.max(0,x.v)));return `<div style="display:flex;align-items:end;gap:8px;height:125px;padding:8px 2px 0">${arr.map(x=>`<div style="flex:1;text-align:center;height:100%;display:flex;flex-direction:column;justify-content:end;gap:5px"><div style="font-size:9px;color:var(--muted)">${x.v?Math.round(x.v):''}</div><div style="height:${Math.max(3,Math.max(0,x.v)/max*78)}px;background:var(--green);border-radius:6px 6px 2px 2px"></div><small class="muted">${x.label}</small></div>`).join('')}</div><div class="sub">หน่วย: บาท · คำนวณจากยอดขายหักต้นทุนสูตรและรายจ่ายอื่น</div>`}
+function purchaseHistory(){let arr=db.purchases.slice().sort((a,b)=>b.date.localeCompare(a.date));return arr.length?`<div class="panel"><table><thead><tr><th>วันที่</th><th>วัตถุดิบ</th><th>จำนวน</th><th>ยอดซื้อ</th></tr></thead><tbody>${arr.slice(0,50).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name)}</td><td>${x.qty} ${esc(x.unit)}</td><td>${money(x.total)}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">ยังไม่มีประวัติการซื้อ</div>'}
+function exportCSV(){let rows=[['ประเภทรายการ','วันที่','รายการ','จำนวน','หน่วย','รายรับ/รายจ่าย(บาท)']];
+db.sales.forEach(x=>rows.push(['ยอดขาย',x.date,x.menu,x.qty,x.unit||'จาน',x.qty*(x.price+((x.friedEgg||0)+(x.omlette||0))*10)]));
+db.purchases.forEach(x=>rows.push(['ซื้อวัตถุดิบ',x.date,x.name,x.qty,x.unit,x.total]));
+db.expenses.forEach(x=>rows.push(['รายจ่ายอื่น',x.date,x.name,1,'รายการ',x.amount]));
+let csv='\\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\\r\\n');
+let blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),u=URL.createObjectURL(blob),link=document.createElement('a');link.href=u;link.download='my-restaurant-report.csv';link.click();URL.revokeObjectURL(u)}
+
+window.addEventListener('error',e=>console.error('MyRestaurant script error',e.error||e.message));
+window.addEventListener('unhandledrejection',e=>console.error('MyRestaurant async error',e.reason));
+render();
+resumeCloudSession();
+</script></body></html>
