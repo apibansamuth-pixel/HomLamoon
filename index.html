@@ -238,61 +238,30 @@ let cloudConfig=JSON.parse(localStorage.getItem('myrestaurant_cloud_config')||'n
  authDomain:"myrestaurant-6dc31.firebaseapp.com",
  projectId:"myrestaurant-6dc31",
  appId:"1:904216767313:web:baaf838f8bc9126bc60170",
- shopId:"my-restaurant-main"
+ shopId:"my-restaurant-main",
+ email:"apibansamuth@gmail.com"
 };
 let cloudMessage='ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง';
 function cloudLabel(){return cloudConnected?'เชื่อมต่อฐานข้อมูลกลางแล้ว':'ยังไม่ได้เชื่อมต่อฐานข้อมูลกลาง'}
 function cloudPanel(){return `<div class="panel"><div class="row"><div><div class="itemname">☁️ ฐานข้อมูลกลางออนไลน์</div><div class="sub">${esc(cloudLabel())} · ${esc(cloudMessage)}</div></div><span class="pill" style="${cloudConnected?'':'background:#fff0ee;color:#b94b45'}">${cloudConnected?'ออนไลน์':'ตั้งค่า'}</span></div><button style="width:100%;margin-top:12px" onclick="cloudSetup()">ตั้งค่า / เชื่อมต่อ Firebase</button><div class="sub" style="margin-top:8px">เมื่อเชื่อมต่อแล้ว ทุกเครื่องที่ลงชื่อเข้าใช้บัญชีร้านเดียวกันจะใช้ข้อมูลชุดเดียวกัน</div></div>`}
 function cloudSetup(){
  const c=cloudConfig||{};
- $('#app').innerHTML=`<div class="section"><h2>ตั้งค่าฐานข้อมูลกลาง</h2><button class="secondary" onclick="go('reports')">กลับ</button></div>
+ $('#app').innerHTML=`<div class="section"><h2>เชื่อมต่อข้อมูลร้าน</h2><button class="secondary" onclick="go('reports')">กลับ</button></div>
+ <section class="welcome-duo page-intro"><div class="welcome-copy"><div class="mascot-kicker">HOM LAMOON · CLOUD SYNC</div><h2>ข้อมูลร้านชุดเดียวกันทุกเครื่อง</h2><p>ลงชื่อเข้าใช้บัญชีร้านเดิม แล้วระบบจะดึงข้อมูลจากฐานข้อมูลกลางมาแสดงให้อัตโนมัติ</p></div>${catIllustration('helper')}</section>
  <div class="panel">
- <div class="itemname">1. ข้อมูล Firebase Web App</div><div class="sub">คัดลอกค่าจาก Firebase Console → Project settings → Your apps → SDK setup and configuration</div>
- <label>API Key</label><input id="fbApiKey" autocomplete="off" value="${esc(c.apiKey||'')}" placeholder="AIza...">
- <label>Auth Domain</label><input id="fbAuthDomain" autocomplete="off" value="${esc(c.authDomain||'')}" placeholder="your-project.firebaseapp.com">
- <label>Project ID</label><input id="fbProjectId" autocomplete="off" value="${esc(c.projectId||'')}" placeholder="your-project-id">
- <label>App ID</label><input id="fbAppId" autocomplete="off" value="${esc(c.appId||'')}" placeholder="1:...:web:...">
- <label>รหัสร้าน (ทุกเครื่องต้องใช้ค่าเดียวกัน)</label><input id="fbShopId" value="${esc(c.shopId||'my-restaurant-main')}" placeholder="my-restaurant-main">
- <div class="divider"></div>
- <div class="itemname">2. บัญชีเข้าใช้งานร้าน</div><div class="sub">สร้างบัญชีครั้งแรก 1 ครั้ง แล้วใช้บัญชีเดียวกันลงชื่อเข้าใช้ในมือถือทุกเครื่อง</div>
- <label>อีเมล</label><input id="fbEmail" type="email" autocomplete="username" value="${esc(c.email||'')}" placeholder="you@example.com">
- <label>รหัสผ่าน</label><input id="fbPassword" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่าน Firebase Authentication">
- <div class="toolbar"><button style="flex:1" onclick="cloudCreateAccount()">สร้างบัญชีร้าน</button><button class="secondary" style="flex:1" onclick="cloudConnect()">เข้าสู่ระบบและเชื่อมต่อ</button></div>
- <div id="cloudSetupStatus" role="status" aria-live="polite" style="margin-top:12px;padding:10px;border-radius:10px;background:#f3f7f3;color:#245b43;font-size:13px">${esc(cloudMessage)}</div>
+ <div class="itemname">เชื่อมต่อร้านหอมละมุน</div>
+ <div class="sub">ระบบเตรียมค่า Firebase และรหัสร้านเดิมไว้ให้แล้ว ไม่ต้องกรอก Config ซ้ำ</div>
+ <label>อีเมลบัญชีร้าน</label><input id="fbEmail" type="email" autocomplete="username" value="${esc(c.email||'apibansamuth@gmail.com')}" placeholder="อีเมลที่ใช้กับ Firebase">
+ <label>รหัสผ่าน Firebase</label><input id="fbPassword" type="password" autocomplete="current-password" placeholder="กรอกรหัสผ่านบัญชีร้าน">
+ <button style="width:100%;margin-top:14px" onclick="cloudConnect()">เข้าสู่ระบบและเชื่อมข้อมูลร้าน</button>
+ <div id="cloudSetupStatus" role="status" aria-live="polite" style="margin-top:12px;padding:12px;border-radius:12px;background:#f3f7f3;color:#245b43;font-size:13px">${esc(cloudMessage)}</div>
  </div>
- <div class="panel"><div class="itemname">3. Firestore Security Rules</div><div class="sub">เปิด Firestore Database → Rules แล้วแทนที่ด้วยกฎนี้ จากนั้นกด Publish</div>
- <textarea id="fbRules" rows="13" readonly style="font-family:monospace;font-size:11px">rules_version = '2';
-service cloud.firestore {
-  match /databases/{database}/documents {
-    function signedIn() { return request.auth != null; }
-    match /shops/{shopId} {
-      allow get: if signedIn() && (
-        !exists(/databases/$(database)/documents/shops/$(shopId))
-        || resource.data.ownerUid == request.auth.uid
-      );
-      allow list: if false;
-      allow create: if signedIn()
-        && request.resource.data.ownerUid == request.auth.uid
-        && request.resource.data.keys().hasAll(['ownerUid', 'data', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['ownerUid', 'data', 'updatedAt']);
-      allow update: if signedIn()
-        && resource.data.ownerUid == request.auth.uid
-        && request.resource.data.ownerUid == resource.data.ownerUid
-        && request.resource.data.keys().hasAll(['ownerUid', 'data', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['ownerUid', 'data', 'updatedAt']);
-      allow delete: if false;
-    }
-  }
-}</textarea>
- <button class="secondary" style="width:100%" onclick="copyFirebaseRules()">คัดลอก Security Rules</button>
- <div class="sub" style="margin-top:8px">ต้องเปิด Authentication → Sign-in method → Email/Password และสร้าง Firestore Database ด้วย</div></div>
- <div class="panel"><div class="itemname">ข้อควรรู้</div><div class="sub">ข้อมูลเดิมในเครื่องนี้จะถูกอัปโหลดเป็นข้อมูลเริ่มต้นเมื่อสร้างร้านบนคลาวด์ครั้งแรก หากมีฐานข้อมูลร้านอยู่แล้ว ระบบจะใช้ข้อมูลจากคลาวด์เป็นหลัก ไม่เขียนทับข้อมูลกลางด้วยข้อมูลเก่าในเครื่องโดยอัตโนมัติ</div><div class="sub" style="margin-top:8px">แนะนำให้สำรอง JSON ก่อนเริ่มเชื่อมต่อทุกครั้ง</div></div>`;
+ <div class="panel"><div class="itemname">ระบบจะทำอะไรหลังเชื่อมต่อ?</div><div class="sub">1. ตรวจสอบบัญชีเจ้าของร้าน 2. อ่านข้อมูลเดิมจากร้าน my-restaurant-main 3. แสดงยอดขาย เมนู และสต๊อกเดิม 4. เปิดซิงก์ข้อมูลให้มือถือเครื่องอื่นที่ใช้บัญชีเดียวกัน</div><div class="sub" style="margin-top:10px">ระบบจะไม่สร้างร้านใหม่หรือเขียนทับข้อมูลเดิม หากไม่พบฐานข้อมูลร้านหรือบัญชีไม่มีสิทธิ์ ระบบจะแจ้งเตือนและหยุดไว้ก่อน</div></div>`;
 }
 function firebaseFormValues(){
- const cfg={apiKey:$('#fbApiKey')?.value.trim(),authDomain:$('#fbAuthDomain')?.value.trim(),projectId:$('#fbProjectId')?.value.trim(),appId:$('#fbAppId')?.value.trim(),shopId:$('#fbShopId')?.value.trim(),email:$('#fbEmail')?.value.trim()};
+ const cfg={...cloudConfig,email:$('#fbEmail')?.value.trim()};
  const password=$('#fbPassword')?.value||'';
- if(!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId||!cfg.shopId||!cfg.email||!password)throw new Error('กรุณากรอก Firebase Config, รหัสร้าน, อีเมล และรหัสผ่านให้ครบ');
- if(!/^[a-zA-Z0-9_-]{3,80}$/.test(cfg.shopId))throw new Error('รหัสร้านใช้ได้เฉพาะ a-z, A-Z, 0-9, _ และ - ความยาว 3–80 ตัว');
+ if(!cfg.apiKey||!cfg.authDomain||!cfg.projectId||!cfg.appId||!cfg.shopId||!cfg.email||!password)throw new Error('กรุณากรอกอีเมลและรหัสผ่านให้ครบ');
  return {cfg,password};
 }
 function saveCloudConfig(cfg){cloudConfig=cfg;localStorage.setItem('myrestaurant_cloud_config',JSON.stringify(cfg))}
@@ -322,7 +291,7 @@ async function finishCloudConnection(user,isNew){
  cloudUser=user;const ref=cloudStore.collection('shops').doc(cloudConfig.shopId);
  const snap=await ref.get();
  if(!snap.exists){
-   ensureRecordIds(db);await ref.set({ownerUid:user.uid,data:db,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   throw new Error('ไม่พบข้อมูลร้านเดิมในฐานข้อมูลกลาง ระบบหยุดไว้เพื่อป้องกันการสร้างร้านว่างหรือเขียนทับข้อมูล กรุณาตรวจสอบรหัสร้าน my-restaurant-main');
  }else{
    const remote=snap.data();if(remote.ownerUid!==user.uid)throw new Error('บัญชีนี้ไม่มีสิทธิ์เข้าถึงร้านดังกล่าว กรุณาตรวจสอบบัญชีและรหัสร้าน');
    if(remote.data){db=remote.data;['ingredients','menus','purchases','sales','expenses'].forEach(k=>{if(!Array.isArray(db[k]))db[k]=[]});ensureRecordIds(db);localStorage.setItem(KEY,JSON.stringify(db));}
